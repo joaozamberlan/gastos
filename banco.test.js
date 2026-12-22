@@ -84,7 +84,7 @@ test('banco da primeira versão ganha entradas e divisão sem perder o que já t
   assert.deepEqual(b.carregar().lancamentos.map((l) => ({ ...l })), [{ id: 1, ...base }]);
   b.salvarLancamento({ ...base, entrada: 1, forma: 'pix', cartao_id: null });
   assert.equal(abrirBanco(arquivo).carregar().lancamentos.length, 2, 'abrir de novo não migra outra vez');
-  fs.rmSync(pasta, { recursive: true });
+  if (process.platform !== 'win32') fs.rmSync(pasta, { recursive: true }); // o Windows não apaga arquivo aberto
 });
 
 test('guarda a previsão do dia a dia, e zero é sem previsão', () => {
@@ -120,5 +120,5 @@ test('quem começa do zero começa sem cartões, e quem já usava fica com os se
   b.salvarCartoes(b.carregar().cartoes.map((c, n) => ({ ...c, vencimento: n ? null : 10 })));
   voltarVersao();
   assert.deepEqual(abrirBanco(arquivo).carregar().cartoes.map((c) => c.nome), ['Inter'], 'cartão que a pessoa preencheu fica');
-  fs.rmSync(pasta, { recursive: true });
+  if (process.platform !== 'win32') fs.rmSync(pasta, { recursive: true }); // o Windows não apaga arquivo aberto
 });

@@ -32,5 +32,5 @@ test('guarda uma cópia por dia que abre sozinha, e só as 30 últimas', () => {
   assert.equal(nomes.length, 31);
   assert.equal(nomes[0], 'gastos-2027-01-02.db');
   assert.equal(nomes.at(-1), 'minha.db', 'arquivo que não é cópia fica');
-  fs.rmSync(dir, { recursive: true });
+  if (process.platform !== 'win32') fs.rmSync(dir, { recursive: true }); // o Windows não apaga arquivo aberto
 });

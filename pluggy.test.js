@@ -101,7 +101,7 @@ test('acesso guardado que o macOS não libera vira aviso, e sem acesso guardado 
   await conectar();
   const negado = abrirPluggy({ arquivo, cofre: { decryptStringAsync: async () => { throw new Error('negado'); } } });
   const { erro, bancos } = await negado.lerBancos();
-  assert.match(erro, /Sempre Permitir/);
+  assert.match(erro, process.platform === 'darwin' ? /Sempre Permitir/ : /Cole o acesso de novo/);
   assert.deepEqual(bancos, []);
 });
 
