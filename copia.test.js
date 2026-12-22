@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { abrirBanco } from './banco.js';
 import { copiarHoje } from './copia.js';
@@ -23,7 +24,9 @@ test('guarda uma cópia por dia que abre sozinha, e só as 30 últimas', () => {
   copiarHoje(arquivo, copias, '2026-12-21');
   banco.salvarLancamento(gasto('depois'));
   copiarHoje(arquivo, copias, '2026-12-21');
-  const daCopia = abrirBanco(path.join(copias, 'gastos-2026-12-21.db')).carregar().lancamentos;
+  const copia = new DatabaseSync(path.join(copias, 'gastos-2026-12-21.db'));
+  const daCopia = copia.prepare('SELECT descricao FROM lancamentos').all();
+  copia.close(); // aberta, o Windows não deixaria apagar
   assert.deepEqual(daCopia.map((l) => l.descricao), ['antes'], 'a segunda cópia do dia não troca a primeira');
 
   fs.writeFileSync(path.join(copias, 'minha.db'), '');
