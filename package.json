@@ -1,0 +1,16 @@
+{
+  "name": "gastos",
+  "productName": "Gastos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "app": "sh montar.sh",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}

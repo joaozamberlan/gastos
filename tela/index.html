@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Gastos</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true">
+    <!-- Phosphor Icons, peso bold (MIT, veja icones-LICENSE) -->
+    <symbol id="i-mes" viewBox="0 0 256 256"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></symbol>
+    <symbol id="i-categoria" viewBox="0 0 256 256"><path d="M246.15,133.18,146.83,33.86A19.85,19.85,0,0,0,132.69,28H40A12,12,0,0,0,28,40v92.69a19.85,19.85,0,0,0,5.86,14.14l99.32,99.32a20,20,0,0,0,28.28,0l84.69-84.69A20,20,0,0,0,246.15,133.18Zm-98.83,93.17L52,131V52h79l95.32,95.32ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Z"/></symbol>
+    <symbol id="i-projecao" viewBox="0 0 256 256"><path d="M244,56v64a12,12,0,0,1-24,0V85l-75.51,75.52a12,12,0,0,1-17,0L96,129,32.49,192.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0L136,135l67-67H168a12,12,0,0,1,0-24h64A12,12,0,0,1,244,56Z"/></symbol>
+    <symbol id="i-cartao" viewBox="0 0 256 256"><path d="M224,44H32A20,20,0,0,0,12,64V192a20,20,0,0,0,20,20H224a20,20,0,0,0,20-20V64A20,20,0,0,0,224,44Zm-4,24V88H36V68ZM36,188V112H220v76Zm172-24a12,12,0,0,1-12,12H164a12,12,0,0,1,0-24h32A12,12,0,0,1,208,164Zm-68,0a12,12,0,0,1-12,12H116a12,12,0,0,1,0-24h12A12,12,0,0,1,140,164Z"/></symbol>
+    <symbol id="i-banco" viewBox="0 0 256 256"><path d="M24,108H44v48H32a12,12,0,0,0,0,24H224a12,12,0,0,0,0-24H212V108h20a12,12,0,0,0,6.29-22.22l-104-64a12,12,0,0,0-12.58,0l-104,64A12,12,0,0,0,24,108Zm44,0H92v48H68Zm72,0v48H116V108Zm48,48H164V108h24ZM128,46.09,189.6,84H66.4ZM252,208a12,12,0,0,1-12,12H16a12,12,0,0,1,0-24H240A12,12,0,0,1,252,208Z"/></symbol>
+    <symbol id="i-importar" viewBox="0 0 256 256"><path d="M216.49,79.52l-56-56A12,12,0,0,0,152,20H56A20,20,0,0,0,36,40V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V88A12,12,0,0,0,216.49,79.52ZM160,57l23,23H160ZM60,212V44h76V92a12,12,0,0,0,12,12h48V212Zm100.49-60.49a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17,0l-24-24a12,12,0,0,1,17-17L116,155V124a12,12,0,0,1,24,0v31l3.51-3.52A12,12,0,0,1,160.49,151.51Z"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol>
+    <symbol id="i-esquerda" viewBox="0 0 256 256"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></symbol>
+    <symbol id="i-direita" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 256 256"><path d="M236.37,139.4a12,12,0,0,0-12-3A84.07,84.07,0,0,1,119.6,31.59a12,12,0,0,0-15-15A108.86,108.86,0,0,0,49.69,55.07,108,108,0,0,0,136,228a107.09,107.09,0,0,0,64.93-21.69,108.86,108.86,0,0,0,38.44-54.94A12,12,0,0,0,236.37,139.4Zm-49.88,47.74A84,84,0,0,1,68.86,69.51,84.93,84.93,0,0,1,92.27,48.29Q92,52.13,92,56A108.12,108.12,0,0,0,200,164q3.87,0,7.71-.27A84.79,84.79,0,0,1,186.49,187.14Z"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 256 256"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol>
+    <symbol id="i-lixo" viewBox="0 0 256 256"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></symbol>
+  </svg>
+
+  <header class="topo">
+    <span class="marca"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="viva" d="M2 3h4v15H2z"/><path d="M8 8h4v10H8zM14 12h4v6h-4z"/></svg>gastos</span>
+    <nav aria-label="Telas">
+      <button type="button" data-tela="mes" aria-current="page"><svg class="icone"><use href="#i-mes"/></svg>Mês</button>
+      <button type="button" data-tela="categorias"><svg class="icone"><use href="#i-categoria"/></svg>Categorias</button>
+      <button type="button" data-tela="projecao"><svg class="icone"><use href="#i-projecao"/></svg>Projeção</button>
+    </nav>
+    <button type="button" class="topo-botao" id="abrir-bancos"><svg class="icone"><use href="#i-banco"/></svg>Bancos</button>
+    <button type="button" class="topo-botao" id="abrir-cartoes"><svg class="icone"><use href="#i-cartao"/></svg>Cartões</button>
+    <button type="button" class="topo-botao so-icone" id="tema"><svg class="icone lua"><use href="#i-lua"/></svg><svg class="icone sol"><use href="#i-sol"/></svg></button>
+  </header>
+
+  <main id="periodo">
+    <div class="titulo">
+      <div>
+        <div class="mes-atual">
+          <h1 id="nome-mes" aria-live="polite"></h1>
+          <button type="button" class="fantasma so-icone" id="anterior" aria-label="Mês anterior"><svg class="icone"><use href="#i-esquerda"/></svg></button>
+          <button type="button" class="fantasma so-icone" id="proximo" aria-label="Próximo mês"><svg class="icone"><use href="#i-direita"/></svg></button>
+          <button type="button" class="fantasma" id="hoje">Fatura atual</button>
+        </div>
+        <p id="sobre-mes"></p>
+      </div>
+      <button type="button" class="secundario" id="abrir-importar"><svg class="icone"><use href="#i-importar"/></svg>Importar</button>
+      <button type="button" class="primario" id="novo"><svg class="icone"><use href="#i-mais"/></svg>Novo lançamento</button>
+    </div>
+    <div id="novidades" role="status" hidden>
+      <p id="texto-novidades"></p>
+      <button type="button" class="secundario" id="ver-novidades"></button>
+      <button type="button" class="fantasma so-icone" id="dispensar-novidades" aria-label="Dispensar aviso" title="Dispensar aviso"><svg class="icone"><use href="#i-fechar"/></svg></button>
+    </div>
+    <div class="segmentado" id="filtro-destino" role="group" aria-label="Filtrar por cartão ou forma de pagamento"></div>
+    <div class="faixa" id="faixa" role="group"></div>
+    <div class="colunas" id="tela-mes">
+      <div id="topo-mes">
+        <dl class="numeros" id="resumo"></dl>
+        <section id="seu-mes">
+          <h2>Seu mês</h2>
+          <div id="texto-mes"></div>
+        </section>
+      </div>
+      <aside id="formas" aria-labelledby="titulo-formas">
+        <h2 id="titulo-formas">Por forma de pagamento</h2>
+        <ul id="lista-formas"></ul>
+        <section id="acertos">
+          <h2>Acertos do mês</h2>
+          <ul id="lista-acertos"></ul>
+        </section>
+        <section id="categorias">
+          <h2>Por categoria</h2>
+          <ul id="lista-categorias"></ul>
+        </section>
+      </aside>
+      <div id="grupos"></div>
+    </div>
+    <div id="tela-categorias" hidden>
+      <div class="metades" id="com-gastos">
+        <section>
+          <h2>Gastos por categoria</h2>
+          <ul id="grafico-categorias"></ul>
+        </section>
+        <section>
+          <header>
+            <h2 id="titulo-compras"></h2>
+            <p id="sobre-compras"></p>
+            <button type="button" class="secundario" id="ver-todas">Ver todas</button>
+          </header>
+          <table id="tabela-compras"></table>
+        </section>
+      </div>
+      <div id="sem-gastos"></div>
+    </div>
+  </main>
+
+  <main id="tela-projecao" hidden>
+    <div class="titulo">
+      <div>
+        <h1>Próximos 12 meses</h1>
+        <p id="sobre-projecao"></p>
+      </div>
+      <button type="button" class="secundario" id="abrir-dia-a-dia">Prever dia a dia</button>
+    </div>
+    <dl class="numeros" id="resumo-projecao"></dl>
+    <section>
+      <h2>Mês a mês</h2>
+      <div class="rolagem"><table id="tabela-projecao" class="por-mes"></table></div>
+    </section>
+    <section id="projecao-acertos">
+      <h2>Acertos com outras pessoas</h2>
+      <p>Positivo é o que a pessoa te deve. Negativo é o que você deve a ela.</p>
+      <div class="rolagem"><table id="tabela-acertos" class="por-mes"></table></div>
+    </section>
+    <section>
+      <h2>Parcelamentos em aberto</h2>
+      <p id="resumo-parcelas"></p>
+      <div class="rolagem"><table id="tabela-parcelas"></table></div>
+    </section>
+  </main>
+
+  <dialog id="dialogo-lancamento" aria-labelledby="titulo-lancamento">
+    <form id="form-lancamento">
+      <header><h2 id="titulo-lancamento"></h2><button type="button" class="fantasma so-icone" data-fechar aria-label="Fechar"><svg class="icone"><use href="#i-fechar"/></svg></button></header>
+      <div class="corpo">
+        <fieldset class="largo">
+          <legend>Tipo</legend>
+          <div class="segmentado">
+            <label><input type="radio" name="entrada" value="0">Gasto</label>
+            <label><input type="radio" name="entrada" value="1">Entrada</label>
+          </div>
+        </fieldset>
+        <label class="largo">Descrição <input name="descricao" required maxlength="120" autocomplete="off"></label>
+        <label><span id="rotulo-valor">Valor</span> <input name="valor" required inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+        <label><span id="rotulo-data"></span> <input name="data" type="date" required min="2000-01-01" max="2099-12-31"></label>
+        <label id="campo-destino">Pago com <select name="destino" required></select></label>
+        <label>Categoria <select name="categoria"></select></label>
+        <label class="largo" id="campo-nova-categoria">Nome da nova categoria <input name="nova_categoria" required maxlength="40" autocomplete="off"></label>
+        <label class="largo marcar" id="campo-todas"><input type="checkbox" name="todas"> <span id="rotulo-todas"></span></label>
+        <fieldset class="largo" id="campo-quem">
+          <legend>De quem é a compra</legend>
+          <div class="segmentado">
+            <label><input type="radio" name="quem" value="minha">Só minha</label>
+            <label><input type="radio" name="quem" value="dividida">Dividida</label>
+            <label id="opcao-outra"><input type="radio" name="quem" value="outra">De outra pessoa</label>
+          </div>
+        </fieldset>
+        <label id="campo-minha-parte"><span id="rotulo-minha-parte"></span> <input name="minha_parte" required inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+        <label id="campo-pessoa"><span id="rotulo-pessoa"></span> <input name="pessoa" required maxlength="40" list="pessoas" autocomplete="off"></label>
+        <fieldset class="largo">
+          <legend>Repetição</legend>
+          <div class="segmentado">
+            <label><input type="radio" name="repete" value="nao"><span id="rotulo-nao"></span></label>
+            <label><input type="radio" name="repete" value="parcelado">Parcelado</label>
+            <label><input type="radio" name="repete" value="fixo">Fixo todo mês</label>
+          </div>
+        </fieldset>
+        <fieldset id="campo-parcelas">
+          <legend>Parcela</legend>
+          <div class="parcelas">
+            <input name="parcela" type="number" required min="1" max="99" aria-label="Número da parcela">
+            de
+            <input name="parcelas" type="number" required min="2" max="99" aria-label="Total de parcelas">
+          </div>
+        </fieldset>
+        <label><span id="rotulo-mes"></span> <input name="mes" type="month" required min="2000-01" max="2099-12"></label>
+        <fieldset id="campo-ate"><label>Último mês (opcional) <input name="ate" type="month" max="2099-12"></label></fieldset>
+        <label class="largo marcar" id="campo-dali"><input type="checkbox" name="dali"> <span id="rotulo-dali"></span></label>
+        <p class="largo" id="previa" aria-live="polite"></p>
+        <p class="largo erro" id="erro-lancamento" role="alert"></p>
+      </div>
+      <footer>
+        <button type="button" class="fantasma perigo" id="excluir"><svg class="icone"><use href="#i-lixo"/></svg>Excluir</button>
+        <button type="button" class="secundario" data-fechar>Cancelar</button>
+        <button class="primario">Salvar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-cartoes" aria-labelledby="titulo-cartoes">
+    <form id="form-cartoes">
+      <header><h2 id="titulo-cartoes">Cartões</h2><button type="button" class="fantasma so-icone" data-fechar aria-label="Fechar"><svg class="icone"><use href="#i-fechar"/></svg></button></header>
+      <div class="corpo">
+        <p class="largo">Com o banco conectado, o app cria o cartão e preenche os dois dias que estiverem vazios. Sem ele, copie do app do banco. Compra feita a partir do melhor dia para compra cai na fatura seguinte. Mudar os dias não altera o que já foi lançado.</p>
+        <p class="largo">Usa o cartão de outra pessoa? Escreva o nome dela em “De quem é”: o app conta só a sua parte e mostra quanto você deve a ela.</p>
+        <table class="largo">
+          <thead><tr><th>Nome</th><th>De quem é</th><th>Melhor dia para compra</th><th>Vencimento</th><th></th></tr></thead>
+          <tbody id="linhas-cartoes"></tbody>
+        </table>
+        <p class="largo erro" id="erro-cartoes" role="alert"></p>
+      </div>
+      <footer>
+        <button type="button" class="fantasma" id="novo-cartao"><svg class="icone"><use href="#i-mais"/></svg>Adicionar cartão</button>
+        <button type="button" class="secundario" data-fechar>Cancelar</button>
+        <button class="primario">Salvar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-dia-a-dia" class="pequeno" aria-labelledby="titulo-dia-a-dia">
+    <form id="form-dia-a-dia">
+      <div class="corpo">
+        <h2 class="largo" id="titulo-dia-a-dia">Dia a dia previsto</h2>
+        <p class="largo">Quanto você costuma gastar por mês em compras à vista, como mercado e farmácia. Parcelas e fixos já entram sozinhos.</p>
+        <label class="largo">Valor por mês <input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+        <p class="largo">O valor sai da sobra dos próximos meses. Cada compra à vista que você lançar ocupa o lugar dela na previsão.</p>
+        <p class="largo erro" id="erro-dia-a-dia" role="alert"></p>
+      </div>
+      <footer>
+        <button type="button" class="secundario" data-fechar>Cancelar</button>
+        <button class="primario">Salvar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-bancos" aria-labelledby="titulo-bancos">
+    <form id="form-bancos">
+      <header><h2 id="titulo-bancos">Bancos</h2><button type="button" class="fantasma so-icone" data-fechar aria-label="Fechar"><svg class="icone"><use href="#i-fechar"/></svg></button></header>
+      <div class="corpo">
+        <ol class="largo">
+          <li>Conecte seus bancos na <a href="https://passport.pluggy.ai/connections" target="_blank">carteira do Pluggy</a>.</li>
+          <li>Em <a href="https://passport.pluggy.ai/acesso-api" target="_blank">Acesso à API</a>, marque os bancos e crie o acesso.</li>
+          <li>Cole aqui o que aparecer lá. O código de cada banco fica embaixo do nome dele.</li>
+        </ol>
+        <label>Client ID <input name="clientId" required autocomplete="off" spellcheck="false"></label>
+        <label>Client Secret <input name="clientSecret" type="password" autocomplete="off"></label>
+        <label class="largo">Códigos dos bancos (itemId), um por linha <textarea name="codigos" rows="3" autocomplete="off" spellcheck="false"></textarea></label>
+        <p class="largo">O acesso fica criptografado neste computador e só lê dados. Para trazer as compras, use <b>Importar</b> na tela do mês.</p>
+        <div class="largo" id="bancos-lidos" aria-live="polite"></div>
+        <p class="largo erro" id="erro-bancos" role="alert"></p>
+      </div>
+      <footer>
+        <button type="button" class="fantasma perigo" id="esquecer-pluggy"><svg class="icone"><use href="#i-lixo"/></svg>Excluir acesso</button>
+        <button type="button" class="secundario" data-fechar>Fechar</button>
+        <button class="primario" id="testar-bancos">Salvar e testar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-importar" class="grande" aria-labelledby="titulo-importar">
+    <form id="form-importar">
+      <header><h2 id="titulo-importar">Importar</h2><button type="button" class="fantasma so-icone" data-fechar aria-label="Fechar"><svg class="icone"><use href="#i-fechar"/></svg></button></header>
+      <div class="corpo">
+        <label class="largo">De onde <select name="origem" autofocus></select></label>
+        <label class="largo" id="campo-arquivo">Fatura do Inter em CSV <input name="arquivo" type="file" accept=".csv" required></label>
+        <label id="campo-cartao">Cartão no app <select name="cartao" required></select></label>
+        <label id="campo-mes-importar"><span id="rotulo-mes-importar"></span> <input name="mes" type="month" required min="2000-01" max="2099-12"></label>
+        <p class="largo" id="dica-importar"></p>
+        <div class="largo" id="lista-importar" hidden><table id="tabela-importar"></table></div>
+        <p class="largo" id="resumo-importar" aria-live="polite"></p>
+        <p class="largo erro" id="erro-importar" role="alert"></p>
+      </div>
+      <footer>
+        <button type="button" class="secundario" data-fechar>Cancelar</button>
+        <button class="primario" id="confirmar-importar">Importar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-confirmar" class="pequeno" role="alertdialog" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+    <form method="dialog">
+      <div class="corpo">
+        <h2 class="largo" id="titulo-confirmar"></h2>
+        <p class="largo" id="texto-confirmar"></p>
+      </div>
+      <footer>
+        <button class="secundario" value="" autofocus>Cancelar</button>
+        <button class="primario" value="sim">Excluir</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <datalist id="pessoas"></datalist>
+  <p id="aviso" role="status"></p>
+</body>
+</html>
