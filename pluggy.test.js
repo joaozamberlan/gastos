@@ -23,7 +23,7 @@ beforeEach(() => {
   pedidos = [];
   respostas = {
     '/auth': [200, { apiKey: 'chave' }],
-    [`/items/${INTER}`]: [200, { status: 'UPDATED', connector: { name: 'MeuPluggy' } }],
+    [`/items/${INTER}`]: [200, { status: 'UPDATED', connector: { name: 'MeuPluggy' }, lastUpdatedAt: '2026-12-24T22:38:00.636Z', nextAutoSyncAt: '2026-12-25T22:38:00.636Z' }],
     [`/accounts?itemId=${INTER}`]: [200, { results: [
       { id: 'c1', type: 'CREDIT', name: 'Cartão', number: 'xxxx8670', creditData: { balanceDueDate: '2027-01-10' } },
       { id: 'c2', type: 'BANK', name: 'BANCO INTER', number: '0001/12345-0' }] }],
@@ -48,7 +48,7 @@ const conectar = (extra) => pluggy.conectarPluggy({ clientId: ' id ', clientSecr
 test('conecta, lê todas as páginas e resume cada conta', async () => {
   const { erro, bancos } = await conectar();
   assert.equal(erro, '');
-  assert.deepEqual(bancos, [{ codigo: INTER, nome: 'Inter', erro: '', contas: [
+  assert.deepEqual(bancos, [{ codigo: INTER, nome: 'Inter', erro: '', ultimaBusca: '2026-12-24T22:38:00.636Z', proximaBusca: '2026-12-25T22:38:00.636Z', contas: [
     { nome: 'Cartão', final: '8670', cartao: true, vencimento: '2027-01-10', lancamentos: 3, desde: '2026-01-10', parceladas: 2, pix: 0, boletos: 0 },
     { nome: 'BANCO INTER', final: '45-0', cartao: false, vencimento: null, lancamentos: 5, desde: '2026-12-01', parceladas: 0, pix: 2, boletos: 2 },
   ] }]);

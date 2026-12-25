@@ -670,17 +670,27 @@ const DEZ_MINUTOS = 600_000;
 let leitura = null; // a última, para Importar não ler tudo de novo logo em seguida
 let lidos = []; // cada cartão do app que veio de um banco, com as compras da fatura aberta em diante
 let falhaDosBancos = '';
+let nadaNovo = ''; // resposta do botão Sincronizar
 let diaDaLeitura = '';
 
-async function lerBancos() {
-  if (!leitura || Date.now() - leitura.quando > DEZ_MINUTOS) leitura = { quando: Date.now(), promessa: banco.lerBancos() };
-  const esta = leitura;
-  const lida = await esta.promessa;
-  if (esta !== leitura) return lida;
+// Quem pede a leitura ao mesmo tempo (o app abrindo e Importar) recebe a mesma, já com os cartões ligados.
+async function lerELigar() {
+  const lida = await banco.lerBancos();
   // Cada cartão do banco tem um no app. shortcut: o primeiro leva o nome do banco; se o banco trocar a ordem deles, trocam de lugar.
   const cartoesLidos = lida.bancos.flatMap((b) => b.contas.filter((c) => c.cartao && c.transacoes.length)
     .map((conta, n) => Object.assign(conta, { noApp: n ? `${b.nome} ${conta.final}` : b.nome })));
   await ligarCartoes(cartoesLidos.map((c) => c.noApp));
+  return { ...lida, cartoesLidos };
+}
+
+async function lerBancos() {
+  if (!leitura || Date.now() - leitura.quando > DEZ_MINUTOS) leitura = { quando: Date.now(), promessa: lerELigar() };
+  const esta = leitura;
+  const lida = await esta.promessa;
+  if (esta !== leitura) return lida;
+  const { cartoesLidos } = lida;
+  nadaNovo = '';
+  $('sincronizar').hidden = !(lida.erro || lida.bancos.length);
   falhaDosBancos = lida.erro || lida.bancos.filter((b) => b.erro).map((b) => `${b.nome}: ${b.erro}`).join(' ');
   if (falhaDosBancos) leitura = null; // a próxima tentativa lê de verdade
   lidos = cartoesLidos.map((conta) => {
@@ -720,8 +730,9 @@ const novasDe = ({ cartao, itens }) => {
 function desenharNovidades() {
   const novas = lidos.map((x) => ({ ...x, quantas: novasDe(x).length })).filter((x) => x.quantas);
   const total = novas.reduce((soma, x) => soma + x.quantas, 0);
-  $('novidades').hidden = tela !== 'mes' || !(total || falhaDosBancos);
-  $('texto-novidades').textContent = !total ? falhaDosBancos : [
+  $('novidades').hidden = tela !== 'mes' || !(total || falhaDosBancos || nadaNovo);
+  $('ver-novidades').hidden = !(total || falhaDosBancos);
+  $('texto-novidades').textContent = !total ? falhaDosBancos || nadaNovo : [
     `${contar(total, 'lançamento novo', 'lançamentos novos')} ${novas.length === 1 ? `no ${novas[0].cartao.nome}` : `nos bancos: ${novas.map((x) => `${x.cartao.nome} ${x.quantas}`).join(', ')}`}.`,
     falhaDosBancos,
   ].filter(Boolean).join(' ');
@@ -732,9 +743,26 @@ $('dispensar-novidades').onclick = () => {
   const antigas = JSON.parse(localStorage.getItem('vistas') ?? '[]');
   const aindaNovas = lidos.flatMap(({ itens }) => itens.map(marcaDe));
   localStorage.setItem('vistas', JSON.stringify([...antigas.filter((m) => aindaNovas.includes(m)), ...lidos.flatMap(novasDe).map(marcaDe)]));
-  falhaDosBancos = '';
+  falhaDosBancos = nadaNovo = '';
   desenharMes();
   $('novo').focus();
+};
+
+// O Pluggy não aceita pedido de busca no banco em acesso pessoal: o botão lê o que ele já tem e diz quando vem mais.
+$('sincronizar').onclick = async () => {
+  const rotulo = $('sincronizar').querySelector('span');
+  $('sincronizar').disabled = true;
+  rotulo.textContent = 'Sincronizando…';
+  leitura = null;
+  const { bancos } = await lerBancos();
+  $('sincronizar').disabled = false;
+  rotulo.textContent = 'Sincronizar';
+  const quando = (data) => new Date(data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' às ');
+  const ultima = bancos.map((b) => b.ultimaBusca).filter(Boolean).sort()[0];
+  const proxima = bancos.map((b) => b.proximaBusca).filter(Boolean).sort().at(-1);
+  nadaNovo = ['Nada novo nos cartões.', ultima && `O Pluggy buscou nos bancos em ${quando(ultima)}${proxima ? ` e busca de novo em ${quando(proxima)}` : ''}.`].filter(Boolean).join(' ');
+  desenharMes();
+  if ($('novidades').hidden) avisar($('texto-novidades').textContent); // em Categorias a faixa não aparece
 };
 
 function lerNoDia() {
@@ -803,7 +831,8 @@ $('esquecer-pluggy').onclick = async () => {
   await banco.esquecerPluggy();
   leitura = null;
   lidos = [];
-  falhaDosBancos = '';
+  falhaDosBancos = nadaNovo = '';
+  $('sincronizar').hidden = true;
   desenharMes();
   $('dialogo-bancos').close();
   avisar('Acesso aos bancos excluído.');

@@ -81,6 +81,8 @@ async function lerBanco(codigo, opcoes) {
     const contas = await Promise.all(results.map((conta) => lerConta(conta, opcoes)));
     return {
       codigo, nome: nomeDoBanco(item, results), contas,
+      // Quando o Pluggy falou com o banco e quando vai falar de novo: no acesso pessoal, só ele decide.
+      ultimaBusca: item?.lastUpdatedAt ?? null, proximaBusca: item?.nextAutoSyncAt ?? null,
       erro: item?.status === 'LOGIN_ERROR' ? 'Este banco precisa ser autorizado de novo na carteira do Pluggy.'
         : contas.length ? '' : 'Nenhuma conta veio deste banco. Se você acabou de conectar, espere alguns minutos e teste de novo.',
     };

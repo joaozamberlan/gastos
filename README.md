@@ -46,7 +46,7 @@ Leva uns 15 minutos. Faça no computador, com o celular por perto para autorizar
 3. Ainda em **Importar**, escolha a conta para trazer Pix e boletos. Marque só o que é gasto de verdade.
 4. Em **Novo lançamento**, cadastre o salário (Entrada, Fixo todo mês) e as contas fixas fora do cartão.
 
-Depois disso, o app lê os bancos uma vez por dia e avisa quando há compra nova.
+Depois disso, o app lê os bancos uma vez por dia e avisa quando há compra nova. Para olhar na hora, clique em **Sincronizar**. O Pluggy busca nos bancos uma vez por dia, no horário dele, então uma compra de hoje pode aparecer só amanhã.
 
 Emprestou o cartão ou dividiu uma compra? Abra a compra e diga de quem ela é. O app conta só a sua parte e mostra quem te deve.
 

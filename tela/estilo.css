@@ -276,4 +276,5 @@ dialog .marcar { display: flex; align-items: center; gap: 10px; cursor: pointer;
   .metades { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
   #lista-importar :is(th, td):nth-child(4) { display: none; } /* sem a categoria, “No app” cabe */
 }
+@media (max-width: 880px) { #periodo .titulo { flex-wrap: wrap; } #periodo .titulo > :first-child { flex-basis: 100%; } } /* três botões não cabem ao lado do mês */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
