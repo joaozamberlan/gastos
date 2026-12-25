@@ -1,4 +1,4 @@
-import { acertos, dinheiro, dividirFixo, emReais, faltaDoDiaADia, itensDoMes, lerValor, mesAtual, mesDaFatura, minhaParte, parcelasRestantes, porCategoria, somar, somarMeses, ultimoMes } from './faturas.js';
+import { acertos, dataDoFixo, dinheiro, dividirFixo, emReais, faltaDoDiaADia, itensDoMes, lerValor, mesAtual, mesDaFatura, minhaParte, parcelasRestantes, porCategoria, somar, somarMeses, ultimoMes } from './faturas.js';
 import { categoriaDaLoja, lerFatura, marcarRepetidos, mesmaPalavra } from './importar.js';
 import { comprasDoCartao, diasDoCartao, faturaAberta, movimentosDaConta, totaisCobrados } from './openfinance.js';
 import { contarMes } from './resumo.js';
@@ -252,6 +252,7 @@ function desenharGrupo(destino, itens, resumido) {
       el('p', {}, sobre.filter(Boolean).join(' · ')),
       placar('strong', total)),
     destino.cartao && !soCategoria ? conferirFatura(destino.cartao, itens) : '',
+    destino.cartao && !soCategoria ? separarPrevisto(destino.cartao, itens) : '',
     el('table', {},
       cabecalho([cortado ? `Os ${NA_VISAO_GERAL} maiores` : 'Lançamento'], ['Parcela'], ['Data'], ['Valor', 'num']),
       el('tbody', {}, ...linhas.map((i) => el('tr', {},
@@ -285,6 +286,15 @@ function conferirFatura(cartao, itens) {
   return el('p', { className: 'conferencia' }, `O banco cobrou ${emReais(cobrado)}, `,
     el('b', {}, `${emReais(Math.abs(diferenca))} a ${diferenca > 0 ? 'mais' : 'menos'} que aqui`),
     diferenca > 0 ? '. Pode ser compra que falta importar, juros ou tarifa.' : '. Pode ser estorno ou pagamento antecipado.');
+}
+
+// Na fatura aberta, o app já soma assinaturas que o banco ainda não cobrou. Sem elas, o total é o do app do banco.
+function separarPrevisto(cartao, itens) {
+  const previstos = itens.filter((i) => i.recorrente && dataDoFixo(i, mes) > hoje());
+  if (!previstos.length || mes > mesDaFatura(hoje(), cartao)) return '';
+  const falta = somar(saidasDe(previstos));
+  return el('p', { className: 'previsto' }, 'Já cobrado: ', el('b', {}, emReais(somar(saidasDe(itens)) - falta)),
+    `. Previsto: ${emReais(falta)} (${new Intl.ListFormat('pt-BR').format(previstos.map((i) => i.descricao))}).`);
 }
 
 function celulaDividida(i, dono) {

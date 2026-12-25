@@ -40,8 +40,15 @@ export function itensDoMes(lancamentos, mes) {
 // Mudança num fixo que só vale de `mes` em diante: o antigo termina no mês anterior e nasce outro.
 export const dividirFixo = (antigo, novo, mes) => [
   { ...antigo, ultimo_mes: somarMeses(mes, -1) },
-  { ...novo, id: undefined, primeiro_mes: mes },
+  { ...novo, id: undefined, primeiro_mes: mes, data_compra: novo.data_compra === antigo.data_compra ? dataDoFixo(antigo, mes) : novo.data_compra },
 ];
+
+// O dia em que o fixo é cobrado na fatura de `mes`: a primeira cobrança, tantos meses depois.
+export function dataDoFixo({ data_compra, primeiro_mes }, mes) {
+  const destino = somarMeses(data_compra.slice(0, 7), indice(mes) - indice(primeiro_mes));
+  const ultimoDia = new Date(...destino.split('-').map(Number), 0).getDate();
+  return `${destino}-${String(Math.min(data_compra.slice(8), ultimoDia)).padStart(2, '0')}`;
+}
 
 // Parcelas que ainda vão vencer. Sem o dia de vencimento do cartão, a do mês atual conta como não paga.
 export function parcelasRestantes(l, cartao, hoje) {

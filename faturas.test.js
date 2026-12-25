@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mesAtual, dividirFixo, somarMeses, mesDaFatura, itensDoMes, ultimoMes, parcelasRestantes, somar, lerValor, minhaParte, acertos, porCategoria, faltaDoDiaADia } from './tela/faturas.js';
+import { mesAtual, dataDoFixo, dividirFixo, somarMeses, mesDaFatura, itensDoMes, ultimoMes, parcelasRestantes, somar, lerValor, minhaParte, acertos, porCategoria, faltaDoDiaADia } from './tela/faturas.js';
 
 const compra = { valor: 10000, recorrente: 0, parcelas: 10, primeiro_mes: '2026-09', ultimo_mes: null };
-const fixo = { valor: 5000, recorrente: 1, parcelas: 1, primeiro_mes: '2026-09', ultimo_mes: null };
+const fixo = { valor: 5000, recorrente: 1, parcelas: 1, data_compra: '2026-09-10', primeiro_mes: '2026-09', ultimo_mes: null };
 
 test('soma meses atravessando o ano', () => {
   assert.equal(somarMeses('2026-12', 1), '2027-01');
@@ -122,4 +122,15 @@ test('fatura atual é a que ainda vai vencer', () => {
 test('melhor dia 6 e vencimento 12: a compra do dia 5 ainda entra na fatura', () => {
   const inter = { fechamento: 6, vencimento: 12 };
   assert.deepEqual(['2026-12-21', '2027-01-05', '2027-01-06'].map((d) => mesDaFatura(d, inter)), ['2027-01', '2027-01', '2027-02']);
+});
+
+test('o fixo cai no mesmo dia todo mês, e continua assim depois de mudar o valor', () => {
+  const netflix = { ...fixo, data_compra: '2026-11-26', primeiro_mes: '2026-12' };
+  assert.equal(dataDoFixo(netflix, '2026-12'), '2026-11-26');
+  assert.equal(dataDoFixo(netflix, '2027-01'), '2026-12-26');
+  assert.equal(dataDoFixo({ ...netflix, data_compra: '2026-12-31', primeiro_mes: '2027-01' }, '2027-03'), '2027-02-28', 'mês curto');
+  const [, novo] = dividirFixo(netflix, { ...netflix, valor: 6000 }, '2027-03');
+  assert.equal(novo.data_compra, '2027-02-26');
+  assert.equal(dataDoFixo(novo, '2027-04'), '2027-03-26');
+  assert.equal(dividirFixo(netflix, { ...netflix, data_compra: '2027-02-10' }, '2027-03')[1].data_compra, '2027-02-10', 'data que a pessoa escreveu fica');
 });
